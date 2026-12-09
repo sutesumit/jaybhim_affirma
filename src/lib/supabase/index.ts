@@ -1,2 +1,2 @@
 export { supabase } from './client'
-export { getServerSupabase } from './server'
+export { getServerSupabase, getAdminSupabase } from './server'

@@ -1,0 +1,45 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { NextResponse } from "next/server";
+
+export interface WebhookPayload {
+  id?: string;
+  event: string;
+  entity?: string;
+  created_at?: number;
+  payload: {
+    payment?: {
+      entity?: {
+        id?: string;
+        order_id?: string;
+        error_code?: string | null;
+        error_description?: string | null;
+      };
+    };
+    order?: {
+      entity?: {
+        id?: string;
+        razorpay_order_id?: string;
+      };
+    };
+  };
+}
+
+export interface WebhookEventHandler {
+  handle(
+    supabase: SupabaseClient,
+    parsed: WebhookPayload,
+    webhookEventId: string,
+  ): Promise<NextResponse>;
+}
+
+export class WebhookEventHandlerRegistry {
+  private handlers = new Map<string, WebhookEventHandler>();
+
+  register(eventType: string, handler: WebhookEventHandler): void {
+    this.handlers.set(eventType, handler);
+  }
+
+  getHandler(eventType: string): WebhookEventHandler | undefined {
+    return this.handlers.get(eventType);
+  }
+}

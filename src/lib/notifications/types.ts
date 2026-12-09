@@ -87,6 +87,33 @@ export type AuthLogoutPayload = {
   ip?: string | null;
 };
 
+export type OrderNotificationStatus =
+  | "order_created"
+  | "payment_verified"
+  | "webhook_received"
+  | "already_paid"
+  | "order_cancelled"
+  | "error";
+
+/** The order fields shown in an order notification. */
+export type OrderNotificationSummary = {
+  orderId: string;
+  imageFilename: string;
+  amountPaise: number;
+  buyerName: string;
+  buyerEmail: string;
+  printSize: string;
+};
+
+export type OrderNotificationPayload = {
+  status: OrderNotificationStatus;
+  /** Absent when the event could not be matched to an order (e.g. an unknown Razorpay order id). */
+  order?: OrderNotificationSummary;
+  errorMessage?: string;
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+};
+
 export interface TelegramNotifier {
   notifyVisitor(
     visitor: VisitorNotificationPayload,
@@ -101,6 +128,7 @@ export interface TelegramNotifier {
   notifyStoryDelete(story: StoryDeleteNotificationPayload): Promise<void>;
   notifyOtpVerified(auth: AuthOtpVerifiedPayload): Promise<void>;
   notifyLogout(auth: AuthLogoutPayload): Promise<void>;
+  notifyOrder(payload: OrderNotificationPayload): Promise<void>;
 }
 
 export const noopTelegramNotifier: TelegramNotifier = {
@@ -114,4 +142,5 @@ export const noopTelegramNotifier: TelegramNotifier = {
   async notifyStoryDelete(): Promise<void> {},
   async notifyOtpVerified(): Promise<void> {},
   async notifyLogout(): Promise<void> {},
+  async notifyOrder(): Promise<void> {},
 };

@@ -5,6 +5,7 @@ import {
   formatCommentNotification,
   formatLikeNotification,
   formatLogoutNotification,
+  formatOrderNotification,
   formatOtpVerifiedNotification,
   formatStoryDeleteNotification,
   formatStoryEditNotification,
@@ -18,6 +19,7 @@ import type {
   CommentEditNotificationPayload,
   CommentNotificationPayload,
   LikeNotificationPayload,
+  OrderNotificationPayload,
   StoryDeleteNotificationPayload,
   StoryEditNotificationPayload,
   StoryNotificationPayload,
@@ -79,6 +81,10 @@ export class TelegramBotNotifier implements TelegramNotifier {
 
   async notifyLogout(auth: AuthLogoutPayload): Promise<void> {
     await sendToOwner(() => formatLogoutNotification(auth));
+  }
+
+  async notifyOrder(payload: OrderNotificationPayload): Promise<void> {
+    await sendToOwner(() => formatOrderNotification(payload));
   }
 }
 

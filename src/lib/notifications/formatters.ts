@@ -1,3 +1,4 @@
+import { escapeHtml } from "@/lib/escape-html";
 import type {
   AuthLogoutPayload,
   AuthOtpVerifiedPayload,
@@ -5,6 +6,8 @@ import type {
   CommentEditNotificationPayload,
   CommentNotificationPayload,
   LikeNotificationPayload,
+  OrderNotificationPayload,
+  OrderNotificationStatus,
   StoryDeleteNotificationPayload,
   StoryEditNotificationPayload,
   StoryNotificationPayload,
@@ -23,15 +26,6 @@ function truncateWithCount(text: string, maxLen: number): string {
 function clampMessage(message: string): string {
   if (message.length <= TELEGRAM_MAX_LENGTH) return message;
   return message.slice(0, TELEGRAM_MAX_LENGTH - 3) + "...";
-}
-
-export function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
 }
 
 function maskContact(contact: string | null | undefined): string {
@@ -162,6 +156,41 @@ export function formatOtpVerifiedNotification(
   const newUserBadge = auth.isNewUser ? " 🆕" : "";
   const ipInfo = auth.ip ? ` from <code>${escapeHtml(auth.ip)}</code>` : "";
   return clampMessage(`${PROJECT_HEADER}\n✅ ${userWithContact}${newUserBadge} logged in${ipInfo}`);
+}
+
+export function formatOrderNotification(payload: OrderNotificationPayload): string {
+  const emojiMap: Record<OrderNotificationStatus, string> = {
+    order_created: "🧾",
+    payment_verified: "✅",
+    webhook_received: "📡",
+    already_paid: "🔄",
+    order_cancelled: "🚫",
+    error: "❌",
+  };
+  const emoji = emojiMap[payload.status];
+  const header = `${PROJECT_HEADER}\n${emoji} <b>Order ${payload.status.replace(/_/g, " ")}</b>`;
+
+  const lines: string[] = [header];
+  const { order } = payload;
+  if (order) {
+    lines.push(`🆔 <code>${escapeHtml(order.orderId)}</code>`);
+    lines.push(`🖼️ ${escapeHtml(order.imageFilename)}`);
+    lines.push(`💰 ₹${(order.amountPaise / 100).toFixed(2)}`);
+    lines.push(`👤 ${escapeHtml(order.buyerName)} (${escapeHtml(order.buyerEmail)})`);
+    lines.push(`📐 ${escapeHtml(order.printSize)}`);
+  }
+
+  if (payload.razorpayOrderId) {
+    lines.push(`🆔 Razorpay Order: <code>${escapeHtml(payload.razorpayOrderId)}</code>`);
+  }
+  if (payload.razorpayPaymentId) {
+    lines.push(`💳 Payment: <code>${escapeHtml(payload.razorpayPaymentId)}</code>`);
+  }
+  if (payload.errorMessage) {
+    lines.push(`⚠️ ${escapeHtml(payload.errorMessage)}`);
+  }
+
+  return clampMessage(lines.join("\n"));
 }
 
 export function formatLogoutNotification(auth: AuthLogoutPayload): string {

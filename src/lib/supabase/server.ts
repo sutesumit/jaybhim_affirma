@@ -33,3 +33,15 @@ export function getAuthVerifierSupabase(): SupabaseClient {
     }
     return authVerifierClient;
 }
+
+export function getAdminSupabase() {
+  const supabaseUrl = process.env.SUPABASE_URL || "";
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  if (!serviceRoleKey) {
+    throw new Error(
+      "getAdminSupabase: SUPABASE_SERVICE_ROLE_KEY is not set. " +
+      "This key is required for admin-level database operations (e.g., webhook payment updates).",
+    );
+  }
+  return createClient(supabaseUrl, serviceRoleKey);
+}
