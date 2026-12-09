@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { PreviewImage } from "../PreviewImage";
 import { ThumbnailStrip } from "../ThumbnailStrip";
@@ -44,6 +44,9 @@ export function DocumentaryGallery({ images }: Props) {
     routeImageId: selectedImageId,
     setRouteImageId: setSelectedImageId,
   });
+
+  const [isRazorpayOpen, setIsRazorpayOpen] = useState(false);
+  const [showBuyForm, setShowBuyForm] = useState(false);
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -121,7 +124,7 @@ export function DocumentaryGallery({ images }: Props) {
         onSelect={selectIndex}
       />
 
-      <Dialog open={isDialogOpen} onOpenChange={(open) => !open && requestClose()}>
+      <Dialog open={isDialogOpen} modal={!isRazorpayOpen} onOpenChange={(open) => !open && requestClose()}>
         <DialogContent
           className="max-w-4xl overflow-hidden"
           onAnimationEnd={(event) => {
@@ -135,12 +138,15 @@ export function DocumentaryGallery({ images }: Props) {
           }}
         >
           {shouldRenderModalContent && modalImage && (
-            <ImageModal
-              image={modalImage}
-              onPrev={goPrevInModal}
-              onNext={goNextInModal}
-              direction={direction}
-            />
+<ImageModal
+               image={modalImage}
+               onPrev={goPrevInModal}
+               onNext={goNextInModal}
+               direction={direction}
+               showBuyForm={showBuyForm}
+               onShowBuyFormChange={setShowBuyForm}
+               onRazorpayOpenChange={setIsRazorpayOpen}
+               />
           )}
         </DialogContent>
       </Dialog>

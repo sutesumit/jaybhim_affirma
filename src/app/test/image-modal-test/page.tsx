@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ImageModal } from "../../(pages)/documentary-portfolio/components/ImageModal/ImageModal";
-import type { GalleryImage } from "../../(pages)/documentary-portfolio/imageList";
+import { ImageModal } from "@/app/(pages)/documentary-portfolio/components/ImageModal";
+import type { GalleryImage } from "@/app/(pages)/documentary-portfolio/imageList";
 
 const DUMMY_IMAGE: GalleryImage = {
   filename: "test.jpg",
@@ -26,12 +26,15 @@ export default function TestImageModalPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-8">
       <h1 className="text-2xl font-bold mb-4">Image Modal Test</h1>
+      <Button onClick={() => setOpen(true)}>Open Modal</Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>
-          <Button>Open Modal</Button>
-        </DialogTrigger>
         <DialogContent className="max-w-4xl overflow-hidden">
-          <ImageModal image={DUMMY_IMAGE} />
+          <ImageModal
+            image={DUMMY_IMAGE}
+            showBuyForm={false}
+            onShowBuyFormChange={() => {}}
+            onRazorpayOpenChange={() => {}}
+          />
         </DialogContent>
       </Dialog>
 
