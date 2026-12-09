@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { GET } from "../route";
+import { makeAuthenticatedUser, TEST_ACCESS_TOKEN } from "@/test/fixtures/auth";
 
 const mockGetAuthenticatedUser = vi.fn();
 
@@ -9,14 +10,7 @@ vi.mock("@/lib/auth/auth-manager", () => ({
   },
 }));
 
-const cookieUser = {
-  id: "user-123",
-  phone: "+919999999999",
-  email: null,
-  display_name: "Co-Traveller",
-  created_at: "2026-01-01T00:00:00Z",
-  accessToken: "header.payload.signature",
-};
+const cookieUser = makeAuthenticatedUser();
 
 describe("GET /api/auth/me", () => {
   beforeEach(() => {
@@ -46,6 +40,6 @@ describe("GET /api/auth/me", () => {
     const res = await GET();
     const body = await res.json();
     expect(body).not.toHaveProperty("accessToken");
-    expect(JSON.stringify(body)).not.toContain("header.payload.signature");
+    expect(JSON.stringify(body)).not.toContain(TEST_ACCESS_TOKEN);
   });
 });

@@ -20,7 +20,7 @@ describe("verifyAccessToken", () => {
     });
     const claims = await verifyAccessToken("real.jwt.token");
     expect(mockGetClaims).toHaveBeenCalledWith("real.jwt.token");
-    expect(claims).toEqual({ sub: "user-123", exp: 9999999999, phone: "+919999999999", email: "" });
+    expect(claims).toEqual({ sub: "user-123", phone: "+919999999999", email: "" });
   });
 
   it("returns null when Supabase rejects the token (bad signature)", async () => {

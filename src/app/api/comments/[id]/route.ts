@@ -70,7 +70,7 @@ export async function PATCH(
     }
 
     // Fetch existing comment to verify ownership and check if soft-deleted
-    const supabase = await getServerSupabase();
+    const supabase = await getServerSupabase(user.accessToken);
     const { data: existingComment, error: fetchError } = await supabase
       .from("comments")
       .select("*")
@@ -217,7 +217,7 @@ export async function DELETE(
     }
 
     // Use standard authenticated supabase client
-    const supabase = await getServerSupabase();
+    const supabase = await getServerSupabase(user.accessToken);
 
     // Fetch existing comment to verify ownership and ensure it's not already deleted
     const { data: existingComment, error: fetchError } = await supabase

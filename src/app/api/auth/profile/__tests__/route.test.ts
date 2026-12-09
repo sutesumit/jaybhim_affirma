@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { PATCH } from "../route";
+import { makeAuthenticatedUser, TEST_ACCESS_TOKEN } from "@/test/fixtures/auth";
 
 const mockGetAuthenticatedUser = vi.fn();
 const mockSetAuthCookie = vi.fn();
@@ -17,14 +18,7 @@ vi.mock("@/lib/supabase", () => ({
   }),
 }));
 
-const cookieUser = {
-  id: "user-123",
-  phone: "+919999999999",
-  email: null,
-  display_name: "Old Name",
-  created_at: "2026-01-01T00:00:00Z",
-  accessToken: "header.payload.signature",
-};
+const cookieUser = makeAuthenticatedUser({ display_name: "Old Name" });
 
 function patchRequest(displayName: string): Request {
   return new Request("http://localhost:3000/api/auth/profile", {
@@ -53,6 +47,6 @@ describe("PATCH /api/auth/profile", () => {
     mockGetAuthenticatedUser.mockResolvedValueOnce(cookieUser);
     await PATCH(patchRequest("New Name"));
     const cookieArg = mockSetAuthCookie.mock.calls[0][1];
-    expect(cookieArg.accessToken).toBe("header.payload.signature");
+    expect(cookieArg.accessToken).toBe(TEST_ACCESS_TOKEN);
   });
 });

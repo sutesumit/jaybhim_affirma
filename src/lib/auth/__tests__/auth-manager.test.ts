@@ -16,7 +16,7 @@ vi.mock("../token-verifier", () => ({
 
 import { AuthManager } from "../auth-manager";
 
-const validClaims = { sub: "user-123", exp: 9999999999, phone: "+919999999999", email: "" };
+const validClaims = { sub: "user-123", phone: "+919999999999", email: "" };
 
 function setCookie(data: Record<string, unknown>) {
   cookieValue = JSON.stringify(data);
@@ -82,7 +82,7 @@ describe("AuthManager.getAuthenticatedUser", () => {
 
   it("returns null when verified claims have neither phone nor email", async () => {
     setCookie({ id: "user-123", phone: "+919999999999", accessToken: "real.jwt.token" });
-    mockVerifyAccessToken.mockResolvedValueOnce({ sub: "user-123", exp: 9999999999 });
+    mockVerifyAccessToken.mockResolvedValueOnce({ sub: "user-123" });
     expect(await AuthManager.getAuthenticatedUser()).toBeNull();
   });
 });

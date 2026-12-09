@@ -4,8 +4,8 @@ import { AuthManager } from "@/lib/auth/auth-manager";
 
 export async function GET() {
   try {
-    const supabase = await getServerSupabase();
     const user = await AuthManager.getAuthenticatedUser();
+    const supabase = await getServerSupabase(user?.accessToken);
 
     const { data, error } = await supabase.rpc(
       "get_top_user",

@@ -53,6 +53,16 @@ Per ARCHITECTURE.md:
 - React Context for state management
 - shadcn/ui for UI components (Card, Input, Dialog)
 
+### Server-side session trust
+- `ProtectedAuthWrapper` / `ProtectedActionDrawer` are UX only. Every API route that needs a user must establish it on the server.
+- The `auth-token` cookie is plain JSON its holder can edit; none of its fields are trusted on their own.
+- `AuthManager.getAuthenticatedUser()` is the single place a request's user is established. It:
+  - requires an `accessToken` in the cookie,
+  - verifies the token's signature and `exp` via `verifyAccessToken` (`src/lib/auth/token-verifier.ts`, Supabase `auth.getClaims`),
+  - takes `id`, `phone` and `email` from the verified claims, never from the cookie fields.
+- Routes pass the verified `user.accessToken` to `getServerSupabase(accessToken)`. That helper never re-reads the cookie, so each request verifies once.
+- The access token never appears in a response body. Responses that return the user use `toClientUser()` (`src/lib/auth/client-user.ts`).
+
 ## Edge Cases
 
 | Scenario | Expected Behavior |
@@ -64,6 +74,9 @@ Per ARCHITECTURE.md:
 | Invalid phone format | Validate before submit |
 | Invalid email format | Validate before submit |
 | User cancels mid-flow | Reset to method selection |
+| Cookie edited by hand / forged token | Treated as logged out (401 from API, AuthCard in UI) |
+| Cookie without access token | Treated as logged out |
+| Token with no `exp` claim | Rejected |
 
 ## Dependencies
 - Supabase client (`src/lib/supabase/`)
@@ -76,7 +89,7 @@ Per ARCHITECTURE.md:
 |-------|----------|---------|
 | Components | `src/components/features/auth-card/` | AuthCard, UserSessionCard, inputs |
 | Protected | `src/components/features/protected/` | ProtectedAuthWrapper, ProtectedActionDrawer |
-| Services | `src/lib/auth/` | AuthService, AuthManager, AuthValidator |
+| Services | `src/lib/auth/` | AuthService, AuthManager, AuthValidator, token verifier, toClientUser |
 | Context | `src/auth/` | AuthContext, useAuthContext hook |
 | Types | `src/lib/auth/auth-types.ts` | User, AuthState, AuthResult types |
 

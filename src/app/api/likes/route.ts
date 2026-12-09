@@ -48,7 +48,7 @@ export async function POST(request: Request): Promise<NextResponse<ToggleLikeRes
     }
 
     // Get context-aware supabase client
-    const supabase = await getServerSupabase();
+    const supabase = await getServerSupabase(user.accessToken);
 
     // Check if user already has a like for this page
     const { data: existingLike, error: checkError } = await supabase

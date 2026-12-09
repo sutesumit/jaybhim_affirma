@@ -67,7 +67,7 @@ export async function POST(request: Request): Promise<NextResponse<PostStoryResp
     }
 
     // Get context-aware supabase client
-    const supabase = await getServerSupabase();
+    const supabase = await getServerSupabase(user.accessToken);
 
     // Insertion with explicit user context
     const { data: story, error: insertError } = await supabase

@@ -16,7 +16,7 @@ export async function PATCH(request: Request) {
              return NextResponse.json({ error: "Display name too short" }, { status: 400 });
         }
 
-        const supabase = await getServerSupabase();
+        const supabase = await getServerSupabase(user.accessToken);
         
         // Update profile in DB
         const { error } = await supabase

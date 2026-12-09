@@ -4,10 +4,9 @@ import { NextResponse } from "next/server";
 
 export async function GET() {
   try {
-    const supabase = await getServerSupabase();
-    
     // Auth is optional for global stats, but needed for user stats
     const user = await AuthManager.getAuthenticatedUser();
+    const supabase = await getServerSupabase(user?.accessToken);
     const userId = user?.id ?? null;
 
     const { data, error } = await supabase.rpc(
