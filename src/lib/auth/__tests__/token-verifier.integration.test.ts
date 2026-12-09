@@ -86,6 +86,8 @@ describe("verifyAccessToken with real signed tokens", () => {
   });
 
   it("caches the JWKS instead of fetching it on every request", async () => {
+    // Warm the cache so the test does not depend on earlier tests running.
+    expect(await verifyAccessToken(await signJwt(validPayload(), projectKeys.privateKey))).not.toBeNull();
     const before = jwksCalls;
     await verifyAccessToken(await signJwt(validPayload(), projectKeys.privateKey));
     await verifyAccessToken(await signJwt(validPayload(), projectKeys.privateKey));

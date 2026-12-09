@@ -4,6 +4,9 @@ import { makeAuthenticatedUser, TEST_ACCESS_TOKEN } from "@/test/fixtures/auth";
 
 const mockGetAuthenticatedUser = vi.fn();
 const mockSetAuthCookie = vi.fn();
+const mockGetServerSupabase = vi.fn(async (_accessToken?: string) => ({
+  from: () => ({ upsert: async () => ({ error: null }) }),
+}));
 
 vi.mock("@/lib/auth/auth-manager", () => ({
   AuthManager: {
@@ -13,9 +16,7 @@ vi.mock("@/lib/auth/auth-manager", () => ({
 }));
 
 vi.mock("@/lib/supabase", () => ({
-  getServerSupabase: async () => ({
-    from: () => ({ upsert: async () => ({ error: null }) }),
-  }),
+  getServerSupabase: (accessToken?: string) => mockGetServerSupabase(accessToken),
 }));
 
 const cookieUser = makeAuthenticatedUser({ display_name: "Old Name" });
@@ -32,6 +33,13 @@ describe("PATCH /api/auth/profile", () => {
   beforeEach(() => {
     mockGetAuthenticatedUser.mockReset();
     mockSetAuthCookie.mockReset();
+    mockGetServerSupabase.mockClear();
+  });
+
+  it("queries Supabase as the verified user", async () => {
+    mockGetAuthenticatedUser.mockResolvedValueOnce(cookieUser);
+    await PATCH(patchRequest("New Name"));
+    expect(mockGetServerSupabase).toHaveBeenCalledWith(cookieUser.accessToken);
   });
 
   it("returns the updated user without the access token", async () => {

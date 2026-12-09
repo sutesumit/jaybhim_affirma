@@ -140,7 +140,9 @@ export async function GET(request: Request): Promise<NextResponse<GetStoriesResp
     const { searchParams } = new URL(request.url);
     const userId = searchParams.get("userId");
 
-    const supabase = await getServerSupabase();
+    // Query as the signed-in user (if any) so RLS sees their identity
+    const user = await AuthManager.getAuthenticatedUser();
+    const supabase = await getServerSupabase(user?.accessToken);
 
     let query = supabase
       .from("father_son_stories")
@@ -161,9 +163,6 @@ export async function GET(request: Request): Promise<NextResponse<GetStoriesResp
         { status: 500 }
       );
     }
-
-    // Check for authenticated user (non-blocking)
-    const user = await AuthManager.getAuthenticatedUser();
 
     // Transform and sort stories
     const mappedStories = (stories || []).map((story: any) => {

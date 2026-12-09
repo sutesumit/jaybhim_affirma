@@ -215,7 +215,9 @@ export async function GET(request: Request): Promise<NextResponse<GetLikesRespon
       );
     }
 
-    const supabase = await getServerSupabase();
+    // Query as the signed-in user (if any) so RLS sees their identity
+    const currentUser = await AuthManager.getAuthenticatedUser();
+    const supabase = await getServerSupabase(currentUser?.accessToken);
 
     // Count all likes for the page
     const { count, error: countError } = await supabase
@@ -232,7 +234,6 @@ export async function GET(request: Request): Promise<NextResponse<GetLikesRespon
     }
 
     // Check if current user has liked this page (if authenticated)
-    const currentUser = await AuthManager.getAuthenticatedUser();
     let isLiked: boolean | undefined = undefined;
 
     if (currentUser) {

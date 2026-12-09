@@ -160,7 +160,9 @@ export async function GET(request: Request): Promise<NextResponse<GetCommentsRes
       );
     }
 
-    const supabase = await getServerSupabase();
+    // Query as the signed-in user (if any) so RLS sees their identity
+    const currentUser = await AuthManager.getAuthenticatedUser();
+    const supabase = await getServerSupabase(currentUser?.accessToken);
 
     // Fetch comments (Explicitly filter out soft-deleted ones)
     const { data: comments, error } = await supabase
@@ -179,7 +181,6 @@ export async function GET(request: Request): Promise<NextResponse<GetCommentsRes
     }
 
     // Mask anonymous users and their IDs
-    const currentUser = await AuthManager.getAuthenticatedUser();
     const maskedComments = (comments || []).map(comment => {
       const isOwnComment = currentUser && comment.user_id === currentUser.id;
       
