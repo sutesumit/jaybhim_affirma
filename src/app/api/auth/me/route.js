@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { AuthManager } from "@/lib/auth/auth-manager"
+import { toClientUser } from "@/lib/auth/client-user"
 
 export async function GET(){
     try {
@@ -14,7 +15,7 @@ export async function GET(){
         }
 
         return NextResponse.json(
-            user
+            toClientUser(user)
         )
     } catch (error) {
         console.error('[me]: Error in getting currennt user',  error)

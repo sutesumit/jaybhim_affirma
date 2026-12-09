@@ -48,7 +48,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       );
     }
 
-    const supabase = await getServerSupabase();
+    const supabase = await getServerSupabase(user.accessToken);
 
     // First, verify ownership
     const { data: existing, error: fetchError } = await supabase
@@ -135,7 +135,7 @@ export async function DELETE(request: Request, context: RouteContext) {
       );
     }
 
-    const supabase = await getServerSupabase();
+    const supabase = await getServerSupabase(user.accessToken);
 
     // Verify ownership
     const { data: existing, error: fetchError } = await supabase

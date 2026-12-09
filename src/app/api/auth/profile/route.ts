@@ -1,5 +1,6 @@
 
 import { AuthManager } from "@/lib/auth/auth-manager";
+import { toClientUser } from "@/lib/auth/client-user";
 import { getServerSupabase } from "@/lib/supabase";
 import { NextResponse } from "next/server";
 
@@ -15,7 +16,7 @@ export async function PATCH(request: Request) {
              return NextResponse.json({ error: "Display name too short" }, { status: 400 });
         }
 
-        const supabase = await getServerSupabase();
+        const supabase = await getServerSupabase(user.accessToken);
         
         // Update profile in DB
         const { error } = await supabase
@@ -26,7 +27,7 @@ export async function PATCH(request: Request) {
 
         // Update Auth Cookie with new name
         const updatedUser = { ...user, display_name: displayName.trim() };
-        const response = NextResponse.json({ success: true, user: updatedUser });
+        const response = NextResponse.json({ success: true, user: toClientUser(updatedUser) });
         AuthManager.setAuthCookie(response, updatedUser);
         
         return response;
