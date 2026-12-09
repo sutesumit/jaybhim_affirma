@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server"
 import { User } from "./auth-types"
 import { cookies } from "next/headers"
+import { verifyAccessToken } from "./token-verifier"
 
 export class AuthManager {
     private static readonly COOKIE_NAME = 'auth-token'
@@ -26,27 +27,6 @@ export class AuthManager {
         })
     }
 
-    private static isTokenExpired(token: string): boolean {
-        try {
-            const parts = token.split('.');
-            if (parts.length !== 3) return true;
-            
-            const payloadBase64 = parts[1];
-            if (!payloadBase64) return true;
-            
-            const normalized = payloadBase64.replace(/-/g, '+').replace(/_/g, '/');
-            const buffer = Buffer.from(normalized, 'base64');
-            const payloadJson = JSON.parse(buffer.toString());
-            
-            if (typeof payloadJson.exp === 'number') {
-                const now = Math.floor(Date.now() / 1000);
-                return payloadJson.exp < (now - 5); 
-            }
-            return false;
-        } catch (e) {
-            return true;
-        }
-    }
 
     static async getAuthenticatedUser(): Promise<User | null>{
         try {
@@ -56,18 +36,32 @@ export class AuthManager {
             if (!authCookie?.value){
                 return null
             }
-            const userData = JSON.parse(authCookie.value)
+            const userData = JSON.parse(authCookie.value) as Partial<User>
 
-            if (userData.accessToken && this.isTokenExpired(userData.accessToken)) {
-                return null;
-            }
-
-
-            if (!userData.id || (!userData.phone && !userData.email) ){
-                console.warn('AuthManager: Invalid user data in auth cookie')
+            if (typeof userData.accessToken !== 'string' || !userData.accessToken) {
                 return null
             }
-            return userData as User
+
+            const claims = await verifyAccessToken(userData.accessToken)
+            if (!claims) {
+                return null
+            }
+
+            const phone = claims.phone || null
+            const email = claims.email || null
+            if (!phone && !email) {
+                console.warn('AuthManager: Verified token carries neither phone nor email')
+                return null
+            }
+
+            return {
+                id: claims.sub,
+                phone,
+                email,
+                display_name: userData.display_name ?? null,
+                created_at: userData.created_at ?? '',
+                accessToken: userData.accessToken,
+            }
         } catch (error) {
             console.error('AuthManager: Error in parsing cookies', error)
             return null
