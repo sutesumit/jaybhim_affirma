@@ -48,3 +48,8 @@ next-env.d.ts
 
 #Ignore the git diff bucket
 gitdiff.patch
+
+# Local-only: agent state, review artifacts, learning notes, article drafts
+.kilo/
+artifacts/
+docs/index.mdx
